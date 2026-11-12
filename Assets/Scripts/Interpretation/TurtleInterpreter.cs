@@ -24,7 +24,7 @@ namespace PlantGrowth.Interpretation
                     case 'F':
                         {
                             Vector3 end = state.Position + state.Rotation * Vector3.up * step;
-                            segments.Add(new Segment(state.Position, end, state.Depth));
+                            segments.Add(new Segment(state.Position, end, state.Rotation, state.Depth));
                             state.Position = end;
                             break;
                         }
