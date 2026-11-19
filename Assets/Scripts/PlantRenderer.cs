@@ -1,27 +1,26 @@
 using UnityEngine;
-using PlantGrowth.Core;
+using PlantGrowth.Data;
 using PlantGrowth.Interpretation;
 using PlantGrowth.Meshing;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class PlantRenderer : MonoBehaviour
 {
-    [Header("L-system")]
-    [SerializeField] private float angle = 22.5f;
-    [SerializeField] private float step = 0.1f;
+    [Header("Plant")]
+    [SerializeField] private PlantSpecies species;
+    [SerializeField] private bool customMode = false;
     [SerializeField, Range(0, 8)] private int iterations = 5;
     [SerializeField] private int seed = 0;
 
-    [Header("Siatka")]
+    [Header("View")]
     [SerializeField, Range(3, 12)] private int sides = 6;
-    [SerializeField] private float baseRadius = 0.03f;
-    [SerializeField, Range(0.3f, 1f)] private float taper = 0.7f;
     [SerializeField] private bool flatShading = true;
-    [SerializeField] private Color trunkColor = new Color32(92, 64, 51, 255);
-    [SerializeField] private Color tipColor = new Color32(120, 170, 70, 255);
 
+    private PlantSpecies customSpecies;
     private MeshFilter meshFilter;
     private bool dirty = true;
+
+    public PlantSpecies ActiveSpecies => customMode ? customSpecies : species;
 
     void Awake()
     {
@@ -40,26 +39,52 @@ public class PlantRenderer : MonoBehaviour
         Regenerate();
     }
 
+    public void SelectSpecies(PlantSpecies newSpecies)
+    {
+        species = newSpecies;
+        customMode = false;
+        iterations = newSpecies.maxIterations;
+        dirty = true;
+    }
+
+    public void StartCustom()
+    {
+        if (customSpecies != null)
+            Destroy(customSpecies);
+
+        customSpecies = Instantiate(species);
+        customSpecies.displayName = "Custom plant";
+        customMode = true;
+        dirty = true;
+    }
+
+    public void MarkDirty()
+    {
+        dirty = true;
+    }
+
     private void Regenerate()
     {
-        var lsystem = new LSystem("A")
-            .AddRule('A', "[&FA]/////[&FA]///////[&FA]")
-            .AddRule('F', "S/////F")
-            .AddRule('S', "F");
+        if (customMode && customSpecies == null)
+            StartCustom();
+
+        var active = ActiveSpecies;
+        if (active == null) return;
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
-        var modules = lsystem.Generate(iterations, seed);
-        var segments = new TurtleInterpreter().Interpret(modules, angle, step);
+        int n = customMode ? iterations : Mathf.Min(iterations, active.maxIterations);
+        var modules = active.CreateLSystem().Generate(n, seed);
+        var segments = new TurtleInterpreter().Interpret(modules, active.angle, active.step);
 
         var builder = new MeshBuilder
         {
             Sides = sides,
-            BaseRadius = baseRadius,
-            Taper = taper,
             FlatShading = flatShading,
-            TrunkColor = trunkColor,
-            TipColor = tipColor
+            BaseRadius = active.baseRadius,
+            Taper = active.taper,
+            TrunkColor = active.trunkColor,
+            TipColor = active.tipColor
         };
         Mesh mesh = builder.Build(segments);
 
@@ -69,6 +94,12 @@ public class PlantRenderer : MonoBehaviour
             Destroy(meshFilter.sharedMesh);
         meshFilter.sharedMesh = mesh;
 
-        Debug.Log($"Segments: {segments.Count}, verticles: {mesh.vertexCount}, time: {watch.ElapsedMilliseconds} ms");
+        Debug.Log($"{active.displayName}: segments {segments.Count}, verticles {mesh.vertexCount}, time {watch.ElapsedMilliseconds} ms");
+    }
+
+    void OnDestroy()
+    {
+        if (customSpecies != null)
+            Destroy(customSpecies);
     }
 }
