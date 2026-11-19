@@ -9,6 +9,7 @@ namespace PlantGrowth.Core
         private readonly List<Module> axiom;
         private readonly Dictionary<char, List<Rule>> rules = new Dictionary<char, List<Rule>>();
 
+        public int LastIterationCount { get; private set; }
         public LSystem(string axiom)
         {
             this.axiom = Parse(axiom);
@@ -25,26 +26,29 @@ namespace PlantGrowth.Core
             return this;
         }
 
-        public List<Module> Generate(int interactions, int seed = 0)
+        public List<Module> Generate(int iterations, int seed = 0, int maxModules = int.MaxValue)
         {
             var random = new Random(seed);
             var current = new List<Module>(axiom);
+            LastIterationCount = 0;
 
-            for (int i = 0; i < interactions; i++)
+            for (int i = 0; i < iterations; i++)
             {
                 var next = new List<Module>(current.Count * 2);
                 foreach (var module in current)
                 {
                     if (rules.TryGetValue(module.Symbol, out var candidates))
-                    {
                         next.AddRange(Choose(candidates, random).Successor);
-                    }
                     else
-                    {
                         next.Add(module);
-                    }
+
+                    if (next.Count > maxModules) break;
                 }
+
+                if (next.Count > maxModules) break;
+
                 current = next;
+                LastIterationCount = i + 1;
             }
             return current;
         }

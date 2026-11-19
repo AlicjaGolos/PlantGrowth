@@ -10,14 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 968ceb32664831848ac950dfb7b340d0, type: 3}
-  m_Name: Herb
+  m_Name: Tree
   m_EditorClassIdentifier: Assembly-CSharp::PlantGrowth.Data.PlantSpecies
-  displayName: Nowy gatunek
-  axiom: F
-  rules: []
+  displayName: Tree
+  axiom: A
+  rules:
+  - predecessor: A
+    successor: '[&FA]/////[&FA]///////[&FA]'
+    probability: 1
+  - predecessor: F
+    successor: S/////F
+    probability: 1
+  - predecessor: S
+    successor: F
+    probability: 1
   angle: 22.5
   step: 0.1
-  maxIterations: 5
+  maxIterations: 6
   baseRadius: 0.03
   taper: 0.7
   trunkColor: {r: 0.36078432, g: 0.2509804, b: 0.2, a: 1}

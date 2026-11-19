@@ -10,15 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 968ceb32664831848ac950dfb7b340d0, type: 3}
-  m_Name: Tree
+  m_Name: HerbStochastic
   m_EditorClassIdentifier: Assembly-CSharp::PlantGrowth.Data.PlantSpecies
-  displayName: Nowy gatunek
+  displayName: Herb (Random)
   axiom: F
-  rules: []
-  angle: 22.5
-  step: 0.1
+  rules:
+  - predecessor: F
+    successor: F[+F]//F[-F]//F
+    probability: 0.33
+  - predecessor: F
+    successor: F[+F]//F
+    probability: 0.33
+  - predecessor: F
+    successor: F[-F]//F
+    probability: 0.34
+  angle: 25
+  step: 0.02
   maxIterations: 5
-  baseRadius: 0.03
-  taper: 0.7
+  baseRadius: 0.008
+  taper: 0.75
   trunkColor: {r: 0.36078432, g: 0.2509804, b: 0.2, a: 1}
   tipColor: {r: 0.47058824, g: 0.6666667, b: 0.27450982, a: 1}

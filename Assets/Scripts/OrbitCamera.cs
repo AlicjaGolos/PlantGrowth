@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class OrbitCamera : MonoBehaviour
 {
@@ -9,7 +10,18 @@ public class OrbitCamera : MonoBehaviour
     [SerializeField] private float maxDistance = 30f;
     [SerializeField] private float rotateSpeed = 0.2f;
     [SerializeField] private float zoomStep = 0.1f;
+    [SerializeField] private UIDocument uiDocument;
 
+    private bool IsPointerOverUI(Vector2 screenPosition)
+    {
+        if (uiDocument == null) return false;
+        var panel = uiDocument.rootVisualElement?.panel;
+        if (panel == null) return false;
+
+        Vector2 flipped = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
+        Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(panel, flipped);
+        return panel.Pick(panelPosition) != null;
+    }
     private float yaw = 0f;
     private float pitch = 20f;
 
@@ -18,7 +30,9 @@ public class OrbitCamera : MonoBehaviour
         var mouse = Mouse.current;
         if (mouse != null)
         {
-            if (mouse.rightButton.isPressed)
+            bool overUI = IsPointerOverUI(mouse.position.ReadValue());
+
+            if (!overUI && mouse.rightButton.isPressed)
             {
                 Vector2 delta = mouse.delta.ReadValue();
                 yaw += delta.x * rotateSpeed;
@@ -27,7 +41,7 @@ public class OrbitCamera : MonoBehaviour
             }
 
             float scroll = mouse.scroll.ReadValue().y;
-            if (scroll != 0f)
+            if (!overUI && scroll != 0f)
             {
                 distance *= 1f - Mathf.Sign(scroll) * zoomStep;
                 distance = Mathf.Clamp(distance, minDistance, maxDistance);
