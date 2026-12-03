@@ -68,8 +68,23 @@
 
 .bottom-bar {
     height: 60px;
-    justify-content: center;
+    flex-direction: row;
     align-items: center;
+}
+
+.play-button {
+    width: 80px;
+}
+
+.time-slider {
+    flex-grow: 1;
+    margin-left: 12px;
+    margin-right: 12px;
+}
+
+.phase-label {
+    min-width: 140px;
+    -unity-font-style: bold;
 }
 
 .placeholder {

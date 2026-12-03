@@ -8,7 +8,10 @@ public class UIController : MonoBehaviour
     [SerializeField] private UIDocument uiDocument;
     [SerializeField] private PlantRenderer plant;
     [SerializeField] private List<PlantSpecies> speciesList = new List<PlantSpecies>();
-
+    [SerializeField] private GrowthAnimator animator;
+    private Slider timeSlider;
+    private Button playButton;
+    private Label phaseLabel;
     private DropdownField speciesDropdown;
     private Button customButton;
     private Button randomSeedButton;
@@ -24,6 +27,9 @@ public class UIController : MonoBehaviour
         var root = uiDocument.rootVisualElement;
         root.pickingMode = PickingMode.Ignore;
 
+        timeSlider = root.Q<Slider>("time-slider");
+        playButton = root.Q<Button>("play-button");
+        phaseLabel = root.Q<Label>("phase-label");
         speciesDropdown = root.Q<DropdownField>("species-dropdown");
         customButton = root.Q<Button>("custom-button");
         randomSeedButton = root.Q<Button>("random-seed-button");
@@ -53,7 +59,21 @@ public class UIController : MonoBehaviour
         radiusSlider.RegisterValueChangedCallback(evt => EditCustom(s => s.baseRadius = evt.newValue));
         taperSlider.RegisterValueChangedCallback(evt => EditCustom(s => s.taper = evt.newValue));
 
-        iterationsSlider.RegisterValueChangedCallback(evt => plant.SetIterations(evt.newValue));
+        iterationsSlider.RegisterValueChangedCallback(evt =>
+        {
+            EditCustom(s => s.maxIterations = evt.newValue);
+            plant.SetGrowthTime(evt.newValue);
+            RefreshTimeline();
+        });
+
+        timeSlider.RegisterValueChangedCallback(evt =>
+        {
+            animator.Pause();
+            plant.SetGrowthTime(evt.newValue);
+            UpdatePhaseLabel();
+        });
+
+        playButton.clicked += () => animator.Toggle();
         seedField.RegisterValueChangedCallback(evt => plant.SetSeed(evt.newValue));
         randomSeedButton.clicked += () => seedField.value = Random.Range(0, 100000);
         sidesSlider.RegisterValueChangedCallback(evt => plant.SetSides(evt.newValue));
@@ -75,6 +95,7 @@ public class UIController : MonoBehaviour
         int i = speciesDropdown.index;
         if (i < 0 || i >= speciesList.Count) return;
 
+        animator.Pause();
         plant.SelectSpecies(speciesList[i]);
         RefreshControls();
     }
@@ -106,8 +127,9 @@ public class UIController : MonoBehaviour
         radiusSlider.SetValueWithoutNotify(s.baseRadius);
         taperSlider.SetValueWithoutNotify(s.taper);
 
-        iterationsSlider.highValue = custom ? 8 : s.maxIterations;
-        iterationsSlider.SetValueWithoutNotify(plant.Iterations);
+        iterationsSlider.highValue = 8;
+        iterationsSlider.SetValueWithoutNotify(s.maxIterations);
+        RefreshTimeline();
         seedField.SetValueWithoutNotify(plant.Seed);
         sidesSlider.SetValueWithoutNotify(plant.Sides);
         flatToggle.SetValueWithoutNotify(plant.FlatShading);
@@ -115,11 +137,45 @@ public class UIController : MonoBehaviour
 
     private void UpdateStats(PlantRenderer.PlantStats stats)
     {
-        statsSegments.text = $"Segmets: {stats.Segments}";
+        statsSegments.text = $"Segments: {stats.Segments}";
         statsVertices.text = $"Vertices: {stats.Vertices}";
         statsTime.text = $"Time: {stats.Milliseconds} ms";
         statsWarning.text = stats.Limited
             ? $"Plant too big: shown {stats.IterationsShown} iterations"
             : "";
+    }
+
+    void Update()
+    {
+        if (animator.IsPlaying)
+        {
+            timeSlider.SetValueWithoutNotify(plant.GrowthTime);
+            UpdatePhaseLabel();
+        }
+        playButton.text = animator.IsPlaying ? "Pause" : "Play";
+    }
+
+    private void RefreshTimeline()
+    {
+        var s = plant.ActiveSpecies;
+        if (s == null) return;
+        timeSlider.highValue = s.maxIterations;
+        timeSlider.SetValueWithoutNotify(plant.GrowthTime);
+        UpdatePhaseLabel();
+    }
+
+    private void UpdatePhaseLabel()
+    {
+        var s = plant.ActiveSpecies;
+        if (s == null || s.maxIterations == 0)
+        {
+            phaseLabel.text = "-";
+            return;
+        }
+
+        float progress = plant.GrowthTime / s.maxIterations;
+        if (progress < 0.34f) phaseLabel.text = "Seedling";
+        else if (progress < 0.75f) phaseLabel.text = "Young plant";
+        else phaseLabel.text = "Mature";
     }
 }

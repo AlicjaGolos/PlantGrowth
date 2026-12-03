@@ -16,10 +16,10 @@
 					<ui:Slider name="step-slider" label="Segment length" low-value="0.005" high-value="0.2" show-input-field="true" />
 					<ui:Slider name="radius-slider" label="Trunk width" low-value="0.002" high-value="0.05" show-input-field="true" />
 					<ui:Slider name="taper-slider" label="Taper" low-value="0.3" high-value="1" show-input-field="true" />
+					<ui:SliderInt name="iterations-slider" label="Iterations (mature)" low-value="0" high-value="8" show-input-field="true" />
 				</ui:VisualElement>
 
 				<ui:Label text="Growth" class="section-title" />
-				<ui:SliderInt name="iterations-slider" label="Iterations" low-value="0" high-value="7" show-input-field="true" />
 				<ui:VisualElement class="seed-row">
 					<ui:IntegerField name="seed-field" label="Seed" class="seed-field" />
 					<ui:Button name="random-seed-button" text="Randomize" />
@@ -34,14 +34,16 @@
 
 			<ui:VisualElement name="stats-panel" class="panel stats-panel">
 				<ui:Label name="stats-segments" text="Segments: -" />
-				<ui:Label name="stats-vertices" text="Verticles: -" />
+				<ui:Label name="stats-vertices" text="Vertices: -" />
 				<ui:Label name="stats-time" text="Time: -" />
 				<ui:Label name="stats-warning" text="" class="warning" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 
 		<ui:VisualElement name="bottom-bar" class="panel bottom-bar">
-			<ui:Label text="Growth timeline (tba)" class="placeholder" />
+			<ui:Button name="play-button" text="Play" class="play-button" />
+			<ui:Slider name="time-slider" low-value="0" high-value="5" class="time-slider" />
+			<ui:Label name="phase-label" text="-" class="phase-label" />
 		</ui:VisualElement>
 	</ui:VisualElement>
 </ui:UXML>

@@ -22,7 +22,7 @@ public class PlantRenderer : MonoBehaviour
     [Header("Plant")]
     [SerializeField] private PlantSpecies species;
     [SerializeField] private bool customMode = false;
-    [SerializeField, Range(0, 8)] private int iterations = 5;
+    [SerializeField, Range(0f, 8f)] private float growthTime = 5f;
     [SerializeField] private int seed = 0;
 
     [Header("View")]
@@ -35,12 +35,18 @@ public class PlantRenderer : MonoBehaviour
 
     public PlantSpecies ActiveSpecies => customMode ? customSpecies : species;
     public bool IsCustom => customMode;
-    public int Iterations => iterations;
     public int Seed => seed;
     public int Sides => sides;
     public bool FlatShading => flatShading;
-
-    public void SetIterations(int value) { iterations = value; dirty = true; }
+    public float GrowthTime => growthTime;
+    public Bounds MatureBounds { get; private set; }
+    public void SetGrowthTime(float value)
+    {
+        int oldStage = Mathf.FloorToInt(growthTime);
+        growthTime = value;
+        if (Mathf.FloorToInt(value) != oldStage)
+            dirty = true;
+    }
     public void SetSeed(int value) { seed = value; dirty = true; }
     public void SetSides(int value) { sides = value; dirty = true; }
     public void SetFlatShading(bool value) { flatShading = value; dirty = true; }
@@ -65,7 +71,7 @@ public class PlantRenderer : MonoBehaviour
     {
         species = newSpecies;
         customMode = false;
-        iterations = newSpecies.maxIterations;
+        growthTime = newSpecies.maxIterations;
         dirty = true;
     }
 
@@ -95,7 +101,7 @@ public class PlantRenderer : MonoBehaviour
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
-        int n = customMode ? iterations : Mathf.Min(iterations, active.maxIterations);
+        int n = Mathf.Clamp(Mathf.FloorToInt(growthTime), 0, active.maxIterations);
         var lsystem = active.CreateLSystem();
         var modules = lsystem.Generate(n, seed, MaxModules);
         var segments = new TurtleInterpreter().Interpret(modules, active.angle, active.step);
@@ -111,13 +117,16 @@ public class PlantRenderer : MonoBehaviour
         };
         Mesh mesh = builder.Build(segments);
 
+        if (n == active.maxIterations)
+            MatureBounds = mesh.bounds;
+
         watch.Stop();
 
         if (meshFilter.sharedMesh != null)
             Destroy(meshFilter.sharedMesh);
         meshFilter.sharedMesh = mesh;
 
-        Debug.Log($"{active.displayName}: segments {segments.Count}, verticles {mesh.vertexCount}, time {watch.ElapsedMilliseconds} ms");
+        Debug.Log($"{active.displayName}: segments {segments.Count}, vertices {mesh.vertexCount}, time {watch.ElapsedMilliseconds} ms");
 
         Regenerated?.Invoke(new PlantStats
         {
