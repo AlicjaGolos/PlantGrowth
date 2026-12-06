@@ -16,20 +16,23 @@ MonoBehaviour:
   axiom: X
   rules:
   - predecessor: X
-    successor: F[+XL]///F[-XL]///+XL
+    successor: F[&LX]/////F[&LX]/////X
     probability: 1
   - predecessor: F
     successor: FF
-    probability: 1
-  angle: 20
-  step: 0.01
-  maxIterations: 7
-  baseRadius: 0.006
-  taper: 0.8
+    probability: 0.5
+  - predecessor: F
+    successor: F
+    probability: 0.5
+  angle: 27.5
+  step: 0.04
+  maxIterations: 6
+  baseRadius: 0.012
+  taper: 0.7
   trunkColor: {r: 0.23921569, g: 0.1764706, b: 0.14901961, a: 1}
   tipColor: {r: 0.29803923, g: 0.22352941, b: 0.18431373, a: 1}
-  leafColor: {r: 0.3529412, g: 0.5882353, b: 0.23529412, a: 1}
-  leafSize: 0.03
-  leafWidth: 0.5
-  leafTilt: 50
-  leafStart: 0.6
+  leafColor: {r: 0.49019608, g: 0.74509805, b: 0.3529412, a: 1}
+  leafSize: 0.07
+  leafWidth: 0.4
+  leafTilt: 65
+  leafStart: 0
