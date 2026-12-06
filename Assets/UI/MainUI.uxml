@@ -22,6 +22,7 @@
 				<ui:Label text="Growth" class="section-title" />
 				<ui:VisualElement class="seed-row">
 					<ui:IntegerField name="seed-field" label="Seed" class="seed-field" />
+					<ui:Toggle name="smooth-toggle" label="Smooth growth" />
 					<ui:Button name="random-seed-button" text="Randomize" />
 				</ui:VisualElement>
 

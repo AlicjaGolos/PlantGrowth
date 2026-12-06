@@ -38,9 +38,26 @@ namespace PlantGrowth.Core
                 foreach (var module in current)
                 {
                     if (rules.TryGetValue(module.Symbol, out var candidates))
-                        next.AddRange(Choose(candidates, random).Successor);
+                    {
+                        var successor = Choose(candidates, random).Successor;
+                        bool inherited = false;
+                        foreach (var m in successor)
+                        {
+                            if (!inherited && m.Symbol == module.Symbol)
+                            {
+                                next.Add(m.WithBirth(module.Birth));
+                                inherited = true;
+                            }
+                            else
+                            {
+                                next.Add(m.WithBirth(i + 1));
+                            }
+                        }
+                    }
                     else
+                    {
                         next.Add(module);
+                    }
 
                     if (next.Count > maxModules) break;
                 }

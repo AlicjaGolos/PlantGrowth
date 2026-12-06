@@ -20,6 +20,7 @@ public class UIController : MonoBehaviour
     private SliderInt iterationsSlider, sidesSlider;
     private IntegerField seedField;
     private Toggle flatToggle;
+    private Toggle smoothToggle;
     private Label statsSegments, statsVertices, statsTime, statsWarning;
 
     void OnEnable()
@@ -42,6 +43,7 @@ public class UIController : MonoBehaviour
         sidesSlider = root.Q<SliderInt>("sides-slider");
         seedField = root.Q<IntegerField>("seed-field");
         flatToggle = root.Q<Toggle>("flat-toggle");
+        smoothToggle = root.Q<Toggle>("smooth-toggle");
         statsSegments = root.Q<Label>("stats-segments");
         statsVertices = root.Q<Label>("stats-vertices");
         statsTime = root.Q<Label>("stats-time");
@@ -78,6 +80,7 @@ public class UIController : MonoBehaviour
         randomSeedButton.clicked += () => seedField.value = Random.Range(0, 100000);
         sidesSlider.RegisterValueChangedCallback(evt => plant.SetSides(evt.newValue));
         flatToggle.RegisterValueChangedCallback(evt => plant.SetFlatShading(evt.newValue));
+        smoothToggle.RegisterValueChangedCallback(evt => plant.SetSmoothGrowth(evt.newValue));
 
         plant.Regenerated += UpdateStats;
 
@@ -133,6 +136,7 @@ public class UIController : MonoBehaviour
         seedField.SetValueWithoutNotify(plant.Seed);
         sidesSlider.SetValueWithoutNotify(plant.Sides);
         flatToggle.SetValueWithoutNotify(plant.FlatShading);
+        smoothToggle.SetValueWithoutNotify(plant.SmoothGrowth);
     }
 
     private void UpdateStats(PlantRenderer.PlantStats stats)

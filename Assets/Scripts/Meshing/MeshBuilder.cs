@@ -34,7 +34,7 @@ namespace PlantGrowth.Meshing
             }
             foreach (var segment in segments)
             {
-                float radius = BaseRadius * Mathf.Pow(Taper, segment.Depth);
+                float radius = BaseRadius * Mathf.Pow(Taper, segment.Depth) * segment.Growth;
                 float t = maxDepth > 0 ? (float)segment.Depth / maxDepth : 0f;
                 Color color = Color.Lerp(TrunkColor, TipColor, t);
 

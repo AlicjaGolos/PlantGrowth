@@ -6,7 +6,7 @@ namespace PlantGrowth.Interpretation
 {
     public class TurtleInterpreter
     {
-        public List<Segment> Interpret(List<Module> modules, float angle, float step)
+        public List<Segment> Interpret(List<Module> modules, float angle, float step, int newestBirth = -1, float newestGrowth = 1f)
         {
             var segments = new List<Segment>();
             var stack = new Stack<TurtleState>();
@@ -23,14 +23,18 @@ namespace PlantGrowth.Interpretation
                 {
                     case 'F':
                         {
-                            Vector3 end = state.Position + state.Rotation * Vector3.up * step;
-                            segments.Add(new Segment(state.Position, end, state.Rotation, state.Depth));
+                            float growth = module.Birth == newestBirth ? newestGrowth : 1f;
+                            if (growth <= 0f) break;
+
+                            Vector3 end = state.Position + state.Rotation * Vector3.up * (step * growth);
+                            segments.Add(new Segment(state.Position, end, state.Rotation, state.Depth, growth));
                             state.Position = end;
                             break;
                         }
                     case 'f':
                         {
-                            state.Position += state.Rotation * Vector3.up * step;
+                            float growth = module.Birth == newestBirth ? newestGrowth : 1f;
+                            state.Position += state.Rotation * Vector3.up * (step * growth);
                             break;
                         }
 

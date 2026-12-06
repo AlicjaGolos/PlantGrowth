@@ -269,7 +269,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fdc0802026ff5a943bcc305613bc7f95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OrbitCamera
-  target: {fileID: 1875191603}
+  target: {fileID: 1875191602}
   distance: 6
   minDistance: 1
   maxDistance: 30
@@ -478,6 +478,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a3ae7a8c3682b594a8e39788f0a33f5d, type: 2}
   - {fileID: 11400000, guid: 316b87fdc9d4cc048b1d43238e484f5f, type: 2}
   - {fileID: 11400000, guid: a892a78f87ba2ee408e90a39389e5784, type: 2}
+  animator: {fileID: 1875191605}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -539,6 +540,7 @@ GameObject:
   - component: {fileID: 1875191604}
   - component: {fileID: 1875191603}
   - component: {fileID: 1875191602}
+  - component: {fileID: 1875191605}
   m_Layer: 0
   m_Name: TestPlant
   m_TagString: Untagged
@@ -555,7 +557,7 @@ Transform:
   m_GameObject: {fileID: 1875191599}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.07413, y: 0, z: -10.04}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -575,7 +577,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlantRenderer
   species: {fileID: 11400000, guid: 316b87fdc9d4cc048b1d43238e484f5f, type: 2}
   customMode: 0
-  iterations: 5
+  growthTime: 5
   seed: 0
   sides: 6
   flatShading: 1
@@ -636,6 +638,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1875191599}
   m_Mesh: {fileID: 0}
+--- !u!114 &1875191605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875191599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160f8acb1363b9a4d9f5621cc0aa9099, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrowthAnimator
+  plant: {fileID: 1875191602}
+  stagesPerSecond: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

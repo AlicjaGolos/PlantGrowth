@@ -1,7 +1,9 @@
-using UnityEngine;
+using System.Collections.Generic;
 using PlantGrowth.Data;
 using PlantGrowth.Interpretation;
 using PlantGrowth.Meshing;
+using UnityEngine;
+using PlantGrowth.Core;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class PlantRenderer : MonoBehaviour
@@ -28,26 +30,30 @@ public class PlantRenderer : MonoBehaviour
     [Header("View")]
     [SerializeField, Range(3, 12)] private int sides = 6;
     [SerializeField] private bool flatShading = true;
-
+    [SerializeField] private bool smoothGrowth = true;
+    private List<Module> cachedModules;
+    private int cachedN = -1;
+    private int cachedShown;
+    private bool cacheValid = false;
     private PlantSpecies customSpecies;
     private MeshFilter meshFilter;
     private bool dirty = true;
-
     public PlantSpecies ActiveSpecies => customMode ? customSpecies : species;
     public bool IsCustom => customMode;
     public int Seed => seed;
     public int Sides => sides;
     public bool FlatShading => flatShading;
     public float GrowthTime => growthTime;
+    public bool SmoothGrowth => smoothGrowth;
     public Bounds MatureBounds { get; private set; }
     public void SetGrowthTime(float value)
     {
         int oldStage = Mathf.FloorToInt(growthTime);
         growthTime = value;
-        if (Mathf.FloorToInt(value) != oldStage)
+        if (smoothGrowth || Mathf.FloorToInt(value) != oldStage)
             dirty = true;
     }
-    public void SetSeed(int value) { seed = value; dirty = true; }
+    public void SetSeed(int value) { cacheValid = false; seed = value; dirty = true; }
     public void SetSides(int value) { sides = value; dirty = true; }
     public void SetFlatShading(bool value) { flatShading = value; dirty = true; }
     void Awake()
@@ -69,6 +75,7 @@ public class PlantRenderer : MonoBehaviour
 
     public void SelectSpecies(PlantSpecies newSpecies)
     {
+        cacheValid = false;
         species = newSpecies;
         customMode = false;
         growthTime = newSpecies.maxIterations;
@@ -79,7 +86,7 @@ public class PlantRenderer : MonoBehaviour
     {
         if (customSpecies != null)
             Destroy(customSpecies);
-
+        cacheValid = false;
         customSpecies = Instantiate(species);
         customSpecies.displayName = "Custom plant";
         customMode = true;
@@ -88,6 +95,7 @@ public class PlantRenderer : MonoBehaviour
 
     public void MarkDirty()
     {
+        cacheValid = false;
         dirty = true;
     }
 
@@ -101,10 +109,30 @@ public class PlantRenderer : MonoBehaviour
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
-        int n = Mathf.Clamp(Mathf.FloorToInt(growthTime), 0, active.maxIterations);
-        var lsystem = active.CreateLSystem();
-        var modules = lsystem.Generate(n, seed, MaxModules);
-        var segments = new TurtleInterpreter().Interpret(modules, active.angle, active.step);
+        int max = active.maxIterations;
+        int n;
+        float f;
+        if (smoothGrowth && growthTime < max)
+        {
+            n = Mathf.Clamp(Mathf.FloorToInt(growthTime) + 1, 0, max);
+            f = growthTime - Mathf.Floor(growthTime);
+        }
+        else
+        {
+            n = Mathf.Clamp(Mathf.FloorToInt(growthTime), 0, max);
+            f = 1f;
+        }
+
+        if (!cacheValid || cachedN != n)
+        {
+            var lsystem = active.CreateLSystem();
+            cachedModules = lsystem.Generate(n, seed, MaxModules);
+            cachedShown = lsystem.LastIterationCount;
+            cachedN = n;
+            cacheValid = true;
+        }
+
+        var segments = new TurtleInterpreter().Interpret(cachedModules, active.angle, active.step, n, f);
 
         var builder = new MeshBuilder
         {
@@ -117,7 +145,7 @@ public class PlantRenderer : MonoBehaviour
         };
         Mesh mesh = builder.Build(segments);
 
-        if (n == active.maxIterations)
+        if (n == max && f >= 1f)
             MatureBounds = mesh.bounds;
 
         watch.Stop();
@@ -126,18 +154,20 @@ public class PlantRenderer : MonoBehaviour
             Destroy(meshFilter.sharedMesh);
         meshFilter.sharedMesh = mesh;
 
-        Debug.Log($"{active.displayName}: segments {segments.Count}, vertices {mesh.vertexCount}, time {watch.ElapsedMilliseconds} ms");
-
         Regenerated?.Invoke(new PlantStats
         {
             Segments = segments.Count,
             Vertices = mesh.vertexCount,
             Milliseconds = watch.ElapsedMilliseconds,
-            IterationsShown = lsystem.LastIterationCount,
-            Limited = lsystem.LastIterationCount < n
+            IterationsShown = cachedShown,
+            Limited = cachedShown < n
         });
     }
-
+    public void SetSmoothGrowth(bool value)
+    {
+        smoothGrowth = value;
+        dirty = true;
+    }
     void OnDestroy()
     {
         if (customSpecies != null)
