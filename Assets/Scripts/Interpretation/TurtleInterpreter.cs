@@ -6,10 +6,12 @@ namespace PlantGrowth.Interpretation
 {
     public class TurtleInterpreter
     {
+        private readonly List<Segment> segments = new List<Segment>();
+        private readonly Stack<TurtleState> stack = new Stack<TurtleState>();
         public List<Segment> Interpret(List<Module> modules, float angle, float step, int newestBirth = -1, float newestGrowth = 1f)
         {
-            var segments = new List<Segment>();
-            var stack = new Stack<TurtleState>();
+            segments.Clear();
+            stack.Clear();
             var state = new TurtleState
             {
                 Position = Vector3.zero,

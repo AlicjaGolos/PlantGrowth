@@ -19,7 +19,7 @@ namespace PlantGrowth.Meshing
         private readonly List<Color> colors = new List<Color>();
         private readonly List<int> triangles = new List<int>();
 
-        public Mesh Build(List<Segment> segments)
+        public Mesh Build(List<Segment> segments, Mesh target = null)
         {
             vertices.Clear(); 
             normals.Clear(); 
@@ -49,7 +49,8 @@ namespace PlantGrowth.Meshing
                 }
             }
 
-            var mesh = new Mesh();
+            var mesh = target != null ? target : new Mesh();
+            mesh.Clear();
             mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);

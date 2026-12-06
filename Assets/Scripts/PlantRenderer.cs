@@ -38,6 +38,9 @@ public class PlantRenderer : MonoBehaviour
     private PlantSpecies customSpecies;
     private MeshFilter meshFilter;
     private bool dirty = true;
+    private readonly TurtleInterpreter interpreter = new TurtleInterpreter();
+    private readonly MeshBuilder builder = new MeshBuilder();
+    private Mesh mesh;
     public PlantSpecies ActiveSpecies => customMode ? customSpecies : species;
     public bool IsCustom => customMode;
     public int Seed => seed;
@@ -59,6 +62,8 @@ public class PlantRenderer : MonoBehaviour
     void Awake()
     {
         meshFilter = GetComponent<MeshFilter>();
+        mesh = new Mesh { name = "Plant" };
+        meshFilter.sharedMesh = mesh;
     }
 
     void OnValidate()
@@ -132,27 +137,20 @@ public class PlantRenderer : MonoBehaviour
             cacheValid = true;
         }
 
-        var segments = new TurtleInterpreter().Interpret(cachedModules, active.angle, active.step, n, f);
+        var segments = interpreter.Interpret(cachedModules, active.angle, active.step, n, f);
 
-        var builder = new MeshBuilder
-        {
-            Sides = sides,
-            FlatShading = flatShading,
-            BaseRadius = active.baseRadius,
-            Taper = active.taper,
-            TrunkColor = active.trunkColor,
-            TipColor = active.tipColor
-        };
-        Mesh mesh = builder.Build(segments);
+        builder.Sides = sides;
+        builder.FlatShading = flatShading;
+        builder.BaseRadius = active.baseRadius;
+        builder.Taper = active.taper;
+        builder.TrunkColor = active.trunkColor;
+        builder.TipColor = active.tipColor;
+        builder.Build(segments, mesh);
 
         if (n == max && f >= 1f)
             MatureBounds = mesh.bounds;
 
         watch.Stop();
-
-        if (meshFilter.sharedMesh != null)
-            Destroy(meshFilter.sharedMesh);
-        meshFilter.sharedMesh = mesh;
 
         Regenerated?.Invoke(new PlantStats
         {
@@ -163,6 +161,7 @@ public class PlantRenderer : MonoBehaviour
             Limited = cachedShown < n
         });
     }
+
     public void SetSmoothGrowth(bool value)
     {
         smoothGrowth = value;
@@ -172,5 +171,7 @@ public class PlantRenderer : MonoBehaviour
     {
         if (customSpecies != null)
             Destroy(customSpecies);
+        if (mesh != null)
+            Destroy(mesh);
     }
 }
