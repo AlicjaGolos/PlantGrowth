@@ -9,6 +9,9 @@ public class UIController : MonoBehaviour
     [SerializeField] private PlantRenderer plant;
     [SerializeField] private List<PlantSpecies> speciesList = new List<PlantSpecies>();
     [SerializeField] private GrowthAnimator animator;
+    [SerializeField] private Benchmark benchmark;
+    private Button benchmarkButton;
+    private Label benchmarkStatus;
     private Slider timeSlider;
     private Button playButton;
     private Label phaseLabel;
@@ -48,6 +51,8 @@ public class UIController : MonoBehaviour
         statsVertices = root.Q<Label>("stats-vertices");
         statsTime = root.Q<Label>("stats-time");
         statsWarning = root.Q<Label>("stats-warning");
+        benchmarkButton = root.Q<Button>("benchmark-button");
+        benchmarkStatus = root.Q<Label>("benchmark-status");
 
         var names = new List<string>();
         foreach (var s in speciesList)
@@ -55,6 +60,7 @@ public class UIController : MonoBehaviour
         speciesDropdown.choices = names;
         speciesDropdown.RegisterValueChangedCallback(evt => OnSpeciesChanged());
         customButton.clicked += OnCustomClicked;
+        benchmarkButton.clicked += OnBenchmarkClicked;
 
         angleSlider.RegisterValueChangedCallback(evt => EditCustom(s => s.angle = evt.newValue));
         stepSlider.RegisterValueChangedCallback(evt => EditCustom(s => s.step = evt.newValue));
@@ -143,7 +149,7 @@ public class UIController : MonoBehaviour
     {
         statsSegments.text = $"Segments: {stats.Segments}";
         statsVertices.text = $"Vertices: {stats.Vertices}";
-        statsTime.text = $"Time: {stats.Milliseconds} ms";
+        statsTime.text = $"Time: {stats.Milliseconds:0.0} ms";
         statsWarning.text = stats.Limited
             ? $"Plant too big: shown {stats.IterationsShown} iterations"
             : "";
@@ -158,7 +164,29 @@ public class UIController : MonoBehaviour
         }
         playButton.text = animator.IsPlaying ? "Pause" : "Play";
     }
+    private void OnBenchmarkClicked()
+    {
+        animator.Pause();
+        SetControlsEnabled(false);
 
+        benchmark.Run(speciesList,
+            message => benchmarkStatus.text = message,
+            folder =>
+            {
+                SetControlsEnabled(true);
+                OnSpeciesChanged();
+                benchmarkStatus.text = $"Saved to: {folder}";
+            });
+    }
+
+    private void SetControlsEnabled(bool enabled)
+    {
+        var root = uiDocument.rootVisualElement;
+        root.Q("top-bar").SetEnabled(enabled);
+        root.Q("left-panel").SetEnabled(enabled);
+        root.Q("bottom-bar").SetEnabled(enabled);
+        benchmarkButton.SetEnabled(enabled);
+    }
     private void RefreshTimeline()
     {
         var s = plant.ActiveSpecies;

@@ -22,9 +22,9 @@
 				<ui:Label text="Growth" class="section-title" />
 				<ui:VisualElement class="seed-row">
 					<ui:IntegerField name="seed-field" label="Seed" class="seed-field" />
-					<ui:Toggle name="smooth-toggle" label="Smooth growth" />
 					<ui:Button name="random-seed-button" text="Randomize" />
 				</ui:VisualElement>
+				<ui:Toggle name="smooth-toggle" label="Smooth growth" />
 
 				<ui:Label text="View" class="section-title" />
 				<ui:SliderInt name="sides-slider" label="Number of sides" low-value="3" high-value="12" show-input-field="true" />
@@ -38,6 +38,8 @@
 				<ui:Label name="stats-vertices" text="Vertices: -" />
 				<ui:Label name="stats-time" text="Time: -" />
 				<ui:Label name="stats-warning" text="" class="warning" />
+				<ui:Button name="benchmark-button" text="Run benchmark" />
+				<ui:Label name="benchmark-status" text="" class="warning" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 

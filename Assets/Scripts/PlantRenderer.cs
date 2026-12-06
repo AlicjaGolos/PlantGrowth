@@ -12,12 +12,12 @@ public class PlantRenderer : MonoBehaviour
     {
         public int Segments;
         public int Vertices;
-        public long Milliseconds;
+        public double Milliseconds;
         public int IterationsShown;
         public bool Limited;
     }
 
-    private const int MaxModules = 200000;
+    public const int MaxModules = 200000;
 
     public event System.Action<PlantStats> Regenerated;
 
@@ -158,7 +158,7 @@ public class PlantRenderer : MonoBehaviour
         {
             Segments = segments.Count,
             Vertices = mesh.vertexCount,
-            Milliseconds = watch.ElapsedMilliseconds,
+            Milliseconds = watch.Elapsed.TotalMilliseconds,
             IterationsShown = cachedShown,
             Limited = cachedShown < n
         });
