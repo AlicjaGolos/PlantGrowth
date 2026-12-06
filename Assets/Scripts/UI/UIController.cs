@@ -25,6 +25,7 @@ public class UIController : MonoBehaviour
     private Toggle flatToggle;
     private Toggle smoothToggle;
     private Label statsSegments, statsVertices, statsTime, statsWarning;
+    private Toggle leavesToggle;
 
     void OnEnable()
     {
@@ -53,7 +54,7 @@ public class UIController : MonoBehaviour
         statsWarning = root.Q<Label>("stats-warning");
         benchmarkButton = root.Q<Button>("benchmark-button");
         benchmarkStatus = root.Q<Label>("benchmark-status");
-
+        leavesToggle = root.Q<Toggle>("leaves-toggle");
         var names = new List<string>();
         foreach (var s in speciesList)
             names.Add(s.displayName);
@@ -61,6 +62,8 @@ public class UIController : MonoBehaviour
         speciesDropdown.RegisterValueChangedCallback(evt => OnSpeciesChanged());
         customButton.clicked += OnCustomClicked;
         benchmarkButton.clicked += OnBenchmarkClicked;
+
+        leavesToggle.RegisterValueChangedCallback(evt => plant.SetShowLeaves(evt.newValue));
 
         angleSlider.RegisterValueChangedCallback(evt => EditCustom(s => s.angle = evt.newValue));
         stepSlider.RegisterValueChangedCallback(evt => EditCustom(s => s.step = evt.newValue));
@@ -135,7 +138,7 @@ public class UIController : MonoBehaviour
         stepSlider.SetValueWithoutNotify(s.step);
         radiusSlider.SetValueWithoutNotify(s.baseRadius);
         taperSlider.SetValueWithoutNotify(s.taper);
-
+        leavesToggle.SetValueWithoutNotify(plant.ShowLeaves);
         iterationsSlider.highValue = 8;
         iterationsSlider.SetValueWithoutNotify(s.maxIterations);
         RefreshTimeline();

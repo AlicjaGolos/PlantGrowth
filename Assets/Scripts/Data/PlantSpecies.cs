@@ -30,7 +30,12 @@ namespace PlantGrowth.Data
         [Range(0.3f, 1f)] public float taper = 0.7f;
         public Color trunkColor = new Color32(92, 64, 51, 255);
         public Color tipColor = new Color32(120, 170, 70, 255);
-
+        [Header("Leaves")]
+        public Color leafColor = new Color32(90, 150, 60, 255);
+        public float leafSize = 0.05f;
+        [Range(0.1f, 1f)] public float leafWidth = 0.5f;
+        [Range(0f, 90f)] public float leafTilt = 50f;
+        [Range(0f, 1f)] public float leafStart = 0.6f;
         public LSystem CreateLSystem()
         {
             var lsystem = new LSystem(axiom);

@@ -8,8 +8,11 @@ namespace PlantGrowth.Interpretation
     {
         private readonly List<Segment> segments = new List<Segment>();
         private readonly Stack<TurtleState> stack = new Stack<TurtleState>();
+        private readonly List<Leaf> leaves = new List<Leaf>();
+        public List<Leaf> Leaves => leaves;
         public List<Segment> Interpret(List<Module> modules, float angle, float step, int newestBirth = -1, float newestGrowth = 1f)
         {
+            leaves.Clear();
             segments.Clear();
             stack.Clear();
             var state = new TurtleState
@@ -37,6 +40,13 @@ namespace PlantGrowth.Interpretation
                         {
                             float growth = module.Birth == newestBirth ? newestGrowth : 1f;
                             state.Position += state.Rotation * Vector3.up * (step * growth);
+                            break;
+                        }
+                    case 'L':
+                        {
+                            float growth = module.Birth == newestBirth ? newestGrowth : 1f;
+                            if (growth > 0f)
+                                leaves.Add(new Leaf(state.Position, state.Rotation, growth));
                             break;
                         }
 

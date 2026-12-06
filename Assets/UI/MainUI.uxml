@@ -29,6 +29,7 @@
 				<ui:Label text="View" class="section-title" />
 				<ui:SliderInt name="sides-slider" label="Number of sides" low-value="3" high-value="12" show-input-field="true" />
 				<ui:Toggle name="flat-toggle" label="Low poly" />
+				<ui:Toggle name="leaves-toggle" label="Leaves" />
 			</ui:VisualElement>
 
 			<ui:VisualElement name="viewport" class="viewport" picking-mode="Ignore" />

@@ -31,6 +31,10 @@ public class PlantRenderer : MonoBehaviour
     [SerializeField, Range(3, 12)] private int sides = 6;
     [SerializeField] private bool flatShading = true;
     [SerializeField] private bool smoothGrowth = true;
+    [SerializeField] private bool showLeaves = true;
+
+    public bool ShowLeaves => showLeaves;
+    public void SetShowLeaves(bool value) { showLeaves = value; dirty = true; }
     private List<Module> cachedModules;
     private int cachedN = -1;
     private int cachedShown;
@@ -138,6 +142,8 @@ public class PlantRenderer : MonoBehaviour
         }
 
         var segments = interpreter.Interpret(cachedModules, active.angle, active.step, n, f);
+        float progress = max > 0 ? growthTime / max : 1f;
+        float leafScale = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(active.leafStart, 1f, progress));
 
         builder.Sides = sides;
         builder.FlatShading = flatShading;
@@ -145,7 +151,12 @@ public class PlantRenderer : MonoBehaviour
         builder.Taper = active.taper;
         builder.TrunkColor = active.trunkColor;
         builder.TipColor = active.tipColor;
-        builder.Build(segments, mesh);
+        builder.LeafSize = active.leafSize;
+        builder.LeafWidth = active.leafWidth;
+        builder.LeafTilt = active.leafTilt;
+        builder.LeafColor = active.leafColor;
+        builder.LeafScale = showLeaves ? leafScale : 0f;
+        builder.Build(segments, mesh, interpreter.Leaves);
 
         if (n == max && f >= 1f)
             MatureBounds = mesh.bounds;

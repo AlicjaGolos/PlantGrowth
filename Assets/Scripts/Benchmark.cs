@@ -151,7 +151,8 @@ public class Benchmark : MonoBehaviour
             double g = watch.Elapsed.TotalMilliseconds;
 
             watch.Restart();
-            var segments = new TurtleInterpreter().Interpret(modules, s.angle, s.step);
+            var interpreter = new TurtleInterpreter();
+            var segments = interpreter.Interpret(modules, s.angle, s.step);
             double t = watch.Elapsed.TotalMilliseconds;
 
             watch.Restart();
@@ -164,7 +165,7 @@ public class Benchmark : MonoBehaviour
                 TrunkColor = s.trunkColor,
                 TipColor = s.tipColor
             };
-            Mesh mesh = builder.Build(segments);
+            Mesh mesh = builder.Build(segments, null, interpreter.Leaves);
             double m = watch.Elapsed.TotalMilliseconds;
 
             moduleCount = modules.Count;
