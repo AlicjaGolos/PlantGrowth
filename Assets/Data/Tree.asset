@@ -16,7 +16,7 @@ MonoBehaviour:
   axiom: A
   rules:
   - predecessor: A
-    successor: '[&FA]/////[&FA]///////[&FA]'
+    successor: '[&FLA]/////[&FLA]///////[&FLA]'
     probability: 1
   - predecessor: F
     successor: S/////F
@@ -29,5 +29,10 @@ MonoBehaviour:
   maxIterations: 6
   baseRadius: 0.03
   taper: 0.7
-  trunkColor: {r: 0.36078432, g: 0.2509804, b: 0.2, a: 1}
-  tipColor: {r: 0.47058824, g: 0.6666667, b: 0.27450982, a: 1}
+  trunkColor: {r: 0.241, g: 0.17770651, b: 0.148697, a: 1}
+  tipColor: {r: 0.3, g: 0.22258066, b: 0.18387097, a: 1}
+  leafColor: {r: 0.3529412, g: 0.5882353, b: 0.23529412, a: 1}
+  leafSize: 0.08
+  leafWidth: 0.5
+  leafTilt: 50
+  leafStart: 0.6

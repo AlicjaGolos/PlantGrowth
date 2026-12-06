@@ -22,15 +22,15 @@ namespace PlantGrowth.Interpretation
                 Depth = 0
             };
 
-            foreach ( var module in modules )
+            foreach (var module in modules)
             {
+                float growth = module.Birth == newestBirth ? newestGrowth : 1f;
+
                 switch (module.Symbol)
                 {
                     case 'F':
                         {
-                            float growth = module.Birth == newestBirth ? newestGrowth : 1f;
                             if (growth <= 0f) break;
-
                             Vector3 end = state.Position + state.Rotation * Vector3.up * (step * growth);
                             segments.Add(new Segment(state.Position, end, state.Rotation, state.Depth, growth));
                             state.Position = end;
@@ -38,70 +38,32 @@ namespace PlantGrowth.Interpretation
                         }
                     case 'f':
                         {
-                            float growth = module.Birth == newestBirth ? newestGrowth : 1f;
                             state.Position += state.Rotation * Vector3.up * (step * growth);
                             break;
                         }
                     case 'L':
                         {
-                            float growth = module.Birth == newestBirth ? newestGrowth : 1f;
                             if (growth > 0f)
                                 leaves.Add(new Leaf(state.Position, state.Rotation, growth));
                             break;
                         }
 
-                    case '+':
-                        {
-                            Rotate(ref state, angle, Vector3.forward);
-                            break;
-                        }
-                    case '-':
-                        {
-                            Rotate(ref state, -angle, Vector3.forward);
-                            break;
-                        }
-                    case '&':
-                        {
-                            Rotate(ref state, angle, Vector3.right);
-                            break;
-                        }
-                    case '^':
-                        {
-                            Rotate(ref state, -angle, Vector3.right);
-                            break;
-                        }
-                    case '\\':
-                        {
-                            Rotate(ref state, angle, Vector3.up);
-                            break;
-                        }
-                    case '/':
-                        {
-                            Rotate(ref state, -angle, Vector3.up);
-                            break;
-                        }
-                    case '|':
-                        {
-                            Rotate(ref state, 180f, Vector3.forward);
-                            break;
-                        }
+                    case '+': Rotate(ref state, angle * growth, Vector3.forward); break;
+                    case '-': Rotate(ref state, -angle * growth, Vector3.forward); break;
+                    case '&': Rotate(ref state, angle * growth, Vector3.right); break;
+                    case '^': Rotate(ref state, -angle * growth, Vector3.right); break;
+                    case '\\': Rotate(ref state, angle * growth, Vector3.up); break;
+                    case '/': Rotate(ref state, -angle * growth, Vector3.up); break;
+                    case '|': Rotate(ref state, 180f * growth, Vector3.forward); break;
 
                     case '[':
-                        {
-                            stack.Push(state);
-                            state.Depth++;
-                            break;
-
-                        }
+                        stack.Push(state);
+                        state.Depth++;
+                        break;
                     case ']':
-                        {
-                            if (stack.Count > 0)
-                            {
-                                state = stack.Pop();
-                            }
-                            break;
-                        }
-
+                        if (stack.Count > 0)
+                            state = stack.Pop();
+                        break;
                 }
             }
             return segments;

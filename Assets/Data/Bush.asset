@@ -16,12 +16,17 @@ MonoBehaviour:
   axiom: F
   rules:
   - predecessor: F
-    successor: 'FF-[-F+F+F]///+[+F-F-F]'
+    successor: 'FF-[-F+F+FL]///+[+F-F-FL]'
     probability: 1
   angle: 22.5
   step: 0.04
   maxIterations: 4
   baseRadius: 0.012
   taper: 0.75
-  trunkColor: {r: 0.36078432, g: 0.2509804, b: 0.2, a: 1}
-  tipColor: {r: 0.47058824, g: 0.6666667, b: 0.27450982, a: 1}
+  trunkColor: {r: 0.23921569, g: 0.1764706, b: 0.14901961, a: 1}
+  tipColor: {r: 0.29803923, g: 0.22352941, b: 0.18431373, a: 1}
+  leafColor: {r: 0.3529412, g: 0.5882353, b: 0.23529412, a: 1}
+  leafSize: 0.06
+  leafWidth: 0.5
+  leafTilt: 60
+  leafStart: 0.5
