@@ -18,6 +18,7 @@ public class PlantRenderer : MonoBehaviour
     }
 
     public const int MaxModules = 200000;
+    private bool boundsDirty = true;
 
     public event System.Action<PlantStats> Regenerated;
 
@@ -60,7 +61,7 @@ public class PlantRenderer : MonoBehaviour
         if (smoothGrowth || Mathf.FloorToInt(value) != oldStage)
             dirty = true;
     }
-    public void SetSeed(int value) { cacheValid = false; seed = value; dirty = true; }
+    public void SetSeed(int value) { cacheValid = false; boundsDirty = true; seed = value; dirty = true; }
     public void SetSides(int value) { sides = value; dirty = true; }
     public void SetFlatShading(bool value) { flatShading = value; dirty = true; }
     void Awake()
@@ -85,6 +86,7 @@ public class PlantRenderer : MonoBehaviour
     public void SelectSpecies(PlantSpecies newSpecies)
     {
         cacheValid = false;
+        boundsDirty = true;
         species = newSpecies;
         customMode = false;
         growthTime = newSpecies.maxIterations;
@@ -96,6 +98,7 @@ public class PlantRenderer : MonoBehaviour
         if (customSpecies != null)
             Destroy(customSpecies);
         cacheValid = false;
+        boundsDirty = true;
         customSpecies = Instantiate(species);
         customSpecies.displayName = "Custom plant";
         customMode = true;
@@ -105,6 +108,7 @@ public class PlantRenderer : MonoBehaviour
     public void MarkDirty()
     {
         cacheValid = false;
+        boundsDirty = true;
         dirty = true;
     }
 
@@ -115,6 +119,12 @@ public class PlantRenderer : MonoBehaviour
 
         var active = ActiveSpecies;
         if (active == null) return;
+
+        if (boundsDirty)
+        {
+            UpdateMatureBounds(active);
+            boundsDirty = false;
+        }
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -158,8 +168,6 @@ public class PlantRenderer : MonoBehaviour
         builder.LeafScale = showLeaves ? leafScale : 0f;
         builder.Build(segments, mesh, interpreter.Leaves);
 
-        if (n == max && f >= 1f)
-            MatureBounds = mesh.bounds;
 
         watch.Stop();
 
@@ -171,6 +179,34 @@ public class PlantRenderer : MonoBehaviour
             IterationsShown = cachedShown,
             Limited = cachedShown < n
         });
+    }
+
+    /// <summary>
+    /// Computes the bounds of the fully grown plant from its segments only (no mesh),
+    /// so the camera and ground can be framed before the plant has grown.
+    /// </summary>
+    private void UpdateMatureBounds(PlantSpecies active)
+    {
+        int max = active.maxIterations;
+        List<Module> modules = (cacheValid && cachedN == max)
+            ? cachedModules
+            : active.CreateLSystem().Generate(max, seed, MaxModules);
+
+        var segments = interpreter.Interpret(modules, active.angle, active.step);
+        if (segments.Count == 0)
+        {
+            MatureBounds = new Bounds(Vector3.zero, Vector3.one * 0.1f);
+            return;
+        }
+
+        var bounds = new Bounds(segments[0].Start, Vector3.zero);
+        foreach (var segment in segments)
+        {
+            bounds.Encapsulate(segment.Start);
+            bounds.Encapsulate(segment.End);
+        }
+        bounds.Expand(active.leafSize * 2f);
+        MatureBounds = bounds;
     }
 
     public void SetSmoothGrowth(bool value)

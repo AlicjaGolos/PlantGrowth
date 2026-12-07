@@ -16,7 +16,8 @@ public class GroundFitter : MonoBehaviour
         if (plant == null) return;
 
         Bounds bounds = plant.MatureBounds;
-        float target = Mathf.Max(minDiameter, Mathf.Max(bounds.size.x, bounds.size.z) * margin);
+        float size = Mathf.Max(Mathf.Max(bounds.size.x, bounds.size.z), bounds.size.y * 0.6f);
+        float target = Mathf.Max(minDiameter, size * margin);
 
         Vector3 scale = transform.localScale;
         float t = 1f - Mathf.Exp(-smoothing * Time.deltaTime);
