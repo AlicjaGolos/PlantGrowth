@@ -52,8 +52,8 @@ namespace PlantGrowth.Interpretation
                     case '-': Rotate(ref state, -angle * growth, Vector3.forward); break;
                     case '&': Rotate(ref state, angle * growth, Vector3.right); break;
                     case '^': Rotate(ref state, -angle * growth, Vector3.right); break;
-                    case '\\': Rotate(ref state, angle * growth, Vector3.up); break;
-                    case '/': Rotate(ref state, -angle * growth, Vector3.up); break;
+                    case '\\': Rotate(ref state, angle, Vector3.up); break;
+                    case '/': Rotate(ref state, -angle, Vector3.up); break;
                     case '|': Rotate(ref state, 180f * growth, Vector3.forward); break;
 
                     case '[':

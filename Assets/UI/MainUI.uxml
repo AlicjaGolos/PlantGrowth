@@ -3,30 +3,31 @@
 	<ui:VisualElement name="root" class="root" picking-mode="Ignore">
 
 		<ui:VisualElement name="top-bar" class="panel top-bar">
+			<ui:Label text="Plant Growth" class="app-title" />
 			<ui:DropdownField name="species-dropdown" label="Species" class="species-dropdown" />
-			<ui:Button name="custom-button" text="Custom plant" />
+			<ui:Button name="custom-button" text="Custom plant" class="secondary" />
 		</ui:VisualElement>
 
 		<ui:VisualElement name="middle" class="middle" picking-mode="Ignore">
 
 			<ui:VisualElement name="left-panel" class="panel left-panel">
-				<ui:Label text="Plant parameters" class="section-title" />
+				<ui:Label text="PLANT" class="section-title first" />
 				<ui:VisualElement name="species-params">
 					<ui:Slider name="angle-slider" label="Angle" low-value="5" high-value="60" show-input-field="true" />
 					<ui:Slider name="step-slider" label="Segment length" low-value="0.005" high-value="0.2" show-input-field="true" />
-					<ui:Slider name="radius-slider" label="Trunk width" low-value="0.002" high-value="0.05" show-input-field="true" />
+					<ui:Slider name="radius-slider" label="Trunk width" low-value="0.002" high-value="0.08" show-input-field="true" />
 					<ui:Slider name="taper-slider" label="Taper" low-value="0.3" high-value="1" show-input-field="true" />
 					<ui:SliderInt name="iterations-slider" label="Iterations (mature)" low-value="0" high-value="8" show-input-field="true" />
 				</ui:VisualElement>
 
-				<ui:Label text="Growth" class="section-title" />
+				<ui:Label text="GROWTH" class="section-title" />
 				<ui:VisualElement class="seed-row">
 					<ui:IntegerField name="seed-field" label="Seed" class="seed-field" />
-					<ui:Button name="random-seed-button" text="Randomize" />
+					<ui:Button name="random-seed-button" text="Randomize" class="secondary" />
 				</ui:VisualElement>
 				<ui:Toggle name="smooth-toggle" label="Smooth growth" />
 
-				<ui:Label text="View" class="section-title" />
+				<ui:Label text="VIEW" class="section-title" />
 				<ui:SliderInt name="sides-slider" label="Number of sides" low-value="3" high-value="12" show-input-field="true" />
 				<ui:Toggle name="flat-toggle" label="Low poly" />
 				<ui:Toggle name="leaves-toggle" label="Leaves" />
@@ -35,17 +36,19 @@
 			<ui:VisualElement name="viewport" class="viewport" picking-mode="Ignore" />
 
 			<ui:VisualElement name="stats-panel" class="panel stats-panel">
-				<ui:Label name="stats-segments" text="Segments: -" />
-				<ui:Label name="stats-vertices" text="Vertices: -" />
-				<ui:Label name="stats-time" text="Time: -" />
+				<ui:Label text="STATISTICS" class="section-title first" />
+				<ui:Label name="stats-segments" text="Segments: -" class="stat" />
+				<ui:Label name="stats-vertices" text="Vertices: -" class="stat" />
+				<ui:Label name="stats-time" text="Time: -" class="stat" />
 				<ui:Label name="stats-warning" text="" class="warning" />
-				<ui:Button name="benchmark-button" text="Run benchmark" />
-				<ui:Label name="benchmark-status" text="" class="warning" />
+				<ui:Button name="benchmark-button" text="Run benchmark" class="secondary" />
+				<ui:Label name="benchmark-status" text="" class="status" />
 			</ui:VisualElement>
 		</ui:VisualElement>
 
 		<ui:VisualElement name="bottom-bar" class="panel bottom-bar">
 			<ui:Button name="play-button" text="Play" class="play-button" />
+			<ui:DropdownField name="speed-dropdown" class="speed-dropdown" />
 			<ui:Slider name="time-slider" low-value="0" high-value="5" class="time-slider" />
 			<ui:Label name="phase-label" text="-" class="phase-label" />
 		</ui:VisualElement>

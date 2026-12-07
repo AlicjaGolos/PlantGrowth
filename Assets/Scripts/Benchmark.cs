@@ -17,6 +17,8 @@ public class Benchmark : MonoBehaviour
     [SerializeField] private GrowthAnimator animator;
     [SerializeField] private int repetitions = 10;
 
+
+
     private const char Separator = ';';
     private static readonly CultureInfo Numbers = new CultureInfo("pl-PL");
 
@@ -30,6 +32,8 @@ public class Benchmark : MonoBehaviour
 
     private IEnumerator RunAll(List<PlantSpecies> species, Action<string> onProgress, Action<string> onFinished)
     {
+        float oldSpeed = animator.SpeedMultiplier;
+        animator.SpeedMultiplier = 2f;
         IsRunning = true;
 
         int oldVSync = QualitySettings.vSyncCount;
@@ -125,7 +129,7 @@ public class Benchmark : MonoBehaviour
                 }
             }
         }
-
+        animator.SpeedMultiplier = oldSpeed;
         plant.Regenerated -= listener;
         Save(folder, "animation_frames.csv", frames);
         Save(folder, "animation_summary.csv", summary);

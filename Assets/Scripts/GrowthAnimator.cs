@@ -3,15 +3,16 @@ using UnityEngine;
 public class GrowthAnimator : MonoBehaviour
 {
     [SerializeField] private PlantRenderer plant;
-    [SerializeField] private float stagesPerSecond = 0.5f;
-
+    [SerializeField] private float duration = 12f;
+    [SerializeField, Range(1f, 2.5f)] private float stageGrowth = 1.4f;
+    public float SpeedMultiplier { get; set; } = 1f;
     public bool IsPlaying { get; private set; }
 
-    private float MaxTime => plant.ActiveSpecies != null ? plant.ActiveSpecies.maxIterations : 0f;
+    private int MaxStage => plant.ActiveSpecies != null ? plant.ActiveSpecies.maxIterations : 0;
 
     public void Play()
     {
-        if (plant.GrowthTime >= MaxTime)
+        if (plant.GrowthTime >= MaxStage)
             plant.SetGrowthTime(0f);
         IsPlaying = true;
     }
@@ -31,12 +32,31 @@ public class GrowthAnimator : MonoBehaviour
     {
         if (!IsPlaying) return;
 
-        float t = plant.GrowthTime + stagesPerSecond * Time.deltaTime;
-        if (t >= MaxTime)
+        int max = MaxStage;
+        if (max <= 0)
         {
-            t = MaxTime;
+            IsPlaying = false;
+            return;
+        }
+
+        float t = plant.GrowthTime;
+        int stage = Mathf.Min(Mathf.FloorToInt(t), max - 1);
+        t += Time.deltaTime * SpeedMultiplier / StageDuration(stage, max);
+
+        if (t >= max)
+        {
+            t = max;
             IsPlaying = false;
         }
         plant.SetGrowthTime(t);
+    }
+
+    private float StageDuration(int stage, int max)
+    {
+        float total = 0f;
+        for (int k = 0; k < max; k++)
+            total += Mathf.Pow(stageGrowth, k);
+
+        return duration * Mathf.Pow(stageGrowth, stage) / total;
     }
 }

@@ -26,7 +26,8 @@ public class UIController : MonoBehaviour
     private Toggle smoothToggle;
     private Label statsSegments, statsVertices, statsTime, statsWarning;
     private Toggle leavesToggle;
-
+    private DropdownField speedDropdown;
+    private static readonly float[] Speeds = { 1f, 1.5f, 2f, 3f };
     void OnEnable()
     {
         var root = uiDocument.rootVisualElement;
@@ -55,6 +56,10 @@ public class UIController : MonoBehaviour
         benchmarkButton = root.Q<Button>("benchmark-button");
         benchmarkStatus = root.Q<Label>("benchmark-status");
         leavesToggle = root.Q<Toggle>("leaves-toggle");
+        speedDropdown = root.Q<DropdownField>("speed-dropdown");
+        speedDropdown.choices = new List<string> { "x1", "x1.5", "x2", "x3" };
+        speedDropdown.RegisterValueChangedCallback(evt => animator.SpeedMultiplier = Speeds[speedDropdown.index]);
+        speedDropdown.index = 0;
         var names = new List<string>();
         foreach (var s in speciesList)
             names.Add(s.displayName);

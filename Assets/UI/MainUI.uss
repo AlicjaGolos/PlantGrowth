@@ -1,3 +1,10 @@
+/* Paleta:
+   tekst        #2B3328  rgb(43, 51, 40)
+   tekst jasny  #6B7566  rgb(107, 117, 102)
+   ramki        #E2E6DC  rgb(226, 230, 220)
+   akcent       #4C8C4A  rgb(76, 140, 74)
+   akcent jasny #E3F0DF  rgb(227, 240, 223) */
+
 .root {
     position: absolute;
     left: 0;
@@ -7,19 +14,125 @@
     justify-content: space-between;
 }
 
+/* ---------- Panele ---------- */
+
 .panel {
-    background-color: rgba(25, 25, 25, 0.85);
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-    padding: 10px;
-    margin: 8px;
+    background-color: rgba(255, 255, 255, 0.94);
+    border-width: 1px;
+    border-color: rgb(226, 230, 220);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px;
 }
 
 .panel .unity-label {
-    color: rgb(230, 230, 230);
+    color: rgb(43, 51, 40);
+    font-size: 13px;
 }
+
+.panel .app-title {
+    color: rgb(76, 140, 74);
+    font-size: 16px;
+    -unity-font-style: bold;
+    margin-right: 16px;
+}
+
+.panel .section-title {
+    color: rgb(76, 140, 74);
+    font-size: 11px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin-top: 14px;
+    margin-bottom: 4px;
+}
+
+.panel .section-title.first {
+    margin-top: 0;
+}
+
+/* Opisy pól (etykiety suwaków i przełączników) */
+.panel .unity-base-field__label {
+    color: rgb(107, 117, 102);
+    min-width: 130px;
+}
+
+/* ---------- Przyciski ---------- */
+
+.panel .unity-button {
+    background-color: rgb(76, 140, 74);
+    color: rgb(255, 255, 255);
+    border-width: 0;
+    border-radius: 6px;
+    padding: 6px 12px;
+    -unity-font-style: bold;
+}
+
+.panel .unity-button:hover {
+    background-color: rgb(64, 122, 62);
+}
+
+.panel .unity-button:active {
+    background-color: rgb(52, 104, 50);
+}
+
+.panel .unity-button.secondary {
+    background-color: rgb(227, 240, 223);
+    color: rgb(52, 100, 50);
+}
+
+.panel .unity-button.secondary:hover {
+    background-color: rgb(210, 230, 204);
+}
+
+.panel .unity-button:disabled {
+    background-color: rgb(226, 230, 220);
+    color: rgb(150, 158, 146);
+}
+
+/* ---------- Pola ---------- */
+
+.panel .unity-base-text-field__input {
+    background-color: rgb(255, 255, 255);
+    border-color: rgb(226, 230, 220);
+    border-radius: 4px;
+    color: rgb(43, 51, 40);
+}
+
+.panel .unity-base-popup-field__input {
+    background-color: rgb(255, 255, 255);
+    border-color: rgb(226, 230, 220);
+    border-radius: 6px;
+    color: rgb(43, 51, 40);
+}
+
+/* ---------- Suwaki ---------- */
+
+.panel .unity-base-slider__tracker {
+    background-color: rgb(226, 230, 220);
+    border-width: 0;
+}
+
+.panel .unity-base-slider__dragger {
+    background-color: rgb(76, 140, 74);
+    border-width: 0;
+    border-radius: 3px;
+}
+
+/* ---------- Przełączniki ---------- */
+
+.panel .unity-toggle__checkmark {
+    background-color: rgb(255, 255, 255);
+    border-color: rgb(200, 208, 194);
+    border-radius: 4px;
+}
+
+.panel .unity-toggle:checked .unity-toggle__checkmark {
+    background-color: rgb(76, 140, 74);
+    border-color: rgb(76, 140, 74);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+/* ---------- Układ ---------- */
 
 .top-bar {
     flex-direction: row;
@@ -27,8 +140,16 @@
     align-self: flex-start;
 }
 
+.top-bar .unity-button {
+    margin-left: 8px;
+}
+
 .species-dropdown {
-    min-width: 280px;
+    min-width: 240px;
+}
+
+.species-dropdown .unity-base-field__label {
+    min-width: 60px;
 }
 
 .middle {
@@ -41,20 +162,27 @@
     align-self: flex-start;
 }
 
+.left-panel .unity-base-field__label {
+    min-width: 115px;
+}
+
 .viewport {
     flex-grow: 1;
 }
 
 .stats-panel {
     align-self: flex-start;
-    min-width: 200px;
+    width: 210px;
 }
 
-.section-title {
-    -unity-font-style: bold;
-    font-size: 14px;
-    margin-top: 8px;
-    margin-bottom: 4px;
+.panel .stat {
+    color: rgb(107, 117, 102);
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.stats-panel .unity-button {
+    margin-top: 12px;
 }
 
 .seed-row {
@@ -67,31 +195,64 @@
 }
 
 .bottom-bar {
-    height: 60px;
+    height: 64px;
     flex-direction: row;
     align-items: center;
 }
 
 .play-button {
-    width: 80px;
+    width: 90px;
 }
 
 .time-slider {
     flex-grow: 1;
-    margin-left: 12px;
-    margin-right: 12px;
+    margin-left: 16px;
+    margin-right: 16px;
 }
 
-.phase-label {
-    min-width: 140px;
+.panel .phase-label {
+    min-width: 110px;
+    color: rgb(76, 140, 74);
     -unity-font-style: bold;
+    -unity-text-align: middle-right;
 }
 
-.placeholder {
-    -unity-font-style: italic;
-}
-
-.warning {
-    color: rgb(255, 190, 80);
+.panel .warning {
+    color: rgb(190, 120, 30);
     white-space: normal;
+    font-size: 12px;
+}
+
+.panel .status {
+    color: rgb(107, 117, 102);
+    white-space: normal;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.panel #species-params:disabled,
+.panel #species-params:disabled * {
+    opacity: 1;
+}
+
+.panel #species-params:disabled .unity-base-field__label {
+    color: rgb(140, 148, 136);
+}
+
+.panel #species-params:disabled .unity-base-text-field__input {
+    background-color: rgb(244, 246, 241);
+    color: rgb(120, 128, 116);
+}
+
+.panel #species-params:disabled .unity-base-slider__dragger {
+    background-color: rgb(170, 180, 166);
+}
+
+.seed-field .unity-base-text-field__input {
+    min-width: 64px;
+}
+
+.speed-dropdown {
+    width: 72px;
+    margin-left: 8px;
 }
