@@ -6,6 +6,7 @@ using PlantGrowth.Data;
 using PlantGrowth.Diagnostics;
 using PlantGrowth.Rendering;
 using Random = UnityEngine.Random;
+using UnityEngine.InputSystem;
 
 namespace PlantGrowth.UI
 {
@@ -90,6 +91,9 @@ namespace PlantGrowth.UI
 
         void Update()
         {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                Application.Quit();
             if (animator.IsPlaying)
             {
                 timeSlider.SetValueWithoutNotify(animator.Progress);
