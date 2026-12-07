@@ -202,6 +202,7 @@
 
 .play-button {
     width: 90px;
+    flex-shrink: 0;
 }
 
 .time-slider {
@@ -252,7 +253,8 @@
     min-width: 64px;
 }
 
-.speed-dropdown {
-    width: 72px;
+.speed-button {
+    width: 56px;
+    flex-shrink: 0;
     margin-left: 8px;
 }

@@ -48,8 +48,8 @@
 
 		<ui:VisualElement name="bottom-bar" class="panel bottom-bar">
 			<ui:Button name="play-button" text="Play" class="play-button" />
-			<ui:DropdownField name="speed-dropdown" class="speed-dropdown" />
-			<ui:Slider name="time-slider" low-value="0" high-value="5" class="time-slider" />
+			<ui:Button name="speed-button" text="x1" class="secondary speed-button" />
+			<ui:Slider name="time-slider" low-value="0" high-value="1" class="time-slider" />
 			<ui:Label name="phase-label" text="-" class="phase-label" />
 		</ui:VisualElement>
 	</ui:VisualElement>
