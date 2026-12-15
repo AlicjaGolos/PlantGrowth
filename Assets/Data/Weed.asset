@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 968ceb32664831848ac950dfb7b340d0, type: 3}
-  m_Name: HerbStochastic
+  m_Name: Weed
   m_EditorClassIdentifier: Assembly-CSharp::PlantGrowth.Data.PlantSpecies
-  displayName: Herb (Random)
+  displayName: Weed
   axiom: X
   rules:
   - predecessor: X

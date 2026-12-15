@@ -1,0 +1,11 @@
+﻿Date: 2026-12-15 12:24:11
+Unity version: 6000.3.19f1
+Editor: True
+Operating system: Windows 11  (10.0.26300)
+Processor: AMD Ryzen 7 5700U with Radeon Graphics  (16 threads)
+Memory: 14181 MB
+Graphics: AMD Radeon(TM) Graphics (7090 MB, Direct3D11)
+Resolution: 824x437
+Quality level: PC
+Seed: 0, sides: 6, flat shading: true, leaves: true
+Repetitions: 10, animation speed: x2

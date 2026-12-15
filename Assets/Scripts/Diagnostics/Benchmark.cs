@@ -27,6 +27,11 @@ namespace PlantGrowth.Diagnostics
 
         private const float AnimationSpeed = 2f;
 
+        // Fixed measurement conditions, independent of the current UI state,
+        // so that separate runs measure exactly the same plants.
+        private const int BenchmarkSeed = 0;
+        private const int BenchmarkSides = 6;
+
         [SerializeField] private PlantRenderer plant;
         [SerializeField] private GrowthAnimator animator;
 
@@ -55,7 +60,20 @@ namespace PlantGrowth.Diagnostics
             Application.targetFrameRate = -1;
             animator.SpeedMultiplier = AnimationSpeed;
 
+            // Remember the user's view settings and replace them with the fixed ones.
+            int oldSeed = plant.Seed;
+            int oldSides = plant.Sides;
+            bool oldFlat = plant.FlatShading;
+            bool oldLeaves = plant.ShowLeaves;
+            bool oldSmooth = plant.SmoothGrowth;
+
+            plant.SetSeed(BenchmarkSeed);
+            plant.SetSides(BenchmarkSides);
+            plant.SetFlatShading(true);
+            plant.SetShowLeaves(true);
+
             string folder = CreateOutputFolder();
+            SaveSystemInfo(folder);
 
             var generation = new StringBuilder();
             generation.AppendLine(Row("species", "iterations", "modules", "segments", "vertices",
@@ -145,6 +163,13 @@ namespace PlantGrowth.Diagnostics
             QualitySettings.vSyncCount = oldVSync;
             Application.targetFrameRate = oldTargetFps;
             animator.SpeedMultiplier = oldSpeed;
+
+            plant.SetSeed(oldSeed);
+            plant.SetSides(oldSides);
+            plant.SetFlatShading(oldFlat);
+            plant.SetShowLeaves(oldLeaves);
+            plant.SetSmoothGrowth(oldSmooth);
+
             IsRunning = false;
 
             Debug.Log($"Benchmark saved to: {folder}");
@@ -222,6 +247,24 @@ namespace PlantGrowth.Diagnostics
             folder = Path.GetFullPath(folder);
             Directory.CreateDirectory(folder);
             return folder;
+        }
+
+        /// <summary>Saves the hardware and settings used for the measurement.</summary>
+        private void SaveSystemInfo(string folder)
+        {
+            var info = new StringBuilder();
+            info.AppendLine($"Date: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            info.AppendLine($"Unity version: {Application.unityVersion}");
+            info.AppendLine($"Editor: {Application.isEditor}");
+            info.AppendLine($"Operating system: {SystemInfo.operatingSystem}");
+            info.AppendLine($"Processor: {SystemInfo.processorType} ({SystemInfo.processorCount} threads)");
+            info.AppendLine($"Memory: {SystemInfo.systemMemorySize} MB");
+            info.AppendLine($"Graphics: {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsMemorySize} MB, {SystemInfo.graphicsDeviceType})");
+            info.AppendLine($"Resolution: {Screen.width}x{Screen.height}");
+            info.AppendLine($"Quality level: {QualitySettings.names[QualitySettings.GetQualityLevel()]}");
+            info.AppendLine($"Seed: {BenchmarkSeed}, sides: {BenchmarkSides}, flat shading: true, leaves: true");
+            info.AppendLine($"Repetitions: {repetitions}, animation speed: x{AnimationSpeed.ToString(CultureInfo.InvariantCulture)}");
+            File.WriteAllText(Path.Combine(folder, "info.txt"), info.ToString(), new UTF8Encoding(true));
         }
 
         private static string Row(params object[] values)
